@@ -3,6 +3,9 @@ package main
 // Пишите тесты в этом файле
 import (
 	"testing"
+
+	"github.com/magiconair/properties/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestGenerationElements(t *testing.T) {
@@ -32,40 +35,12 @@ func TestGenerationElements(t *testing.T) {
 
 	for _, tt := range test {
 		t.Run(tt.name, func(t *testing.T) {
-			result := generateRandomElements(tt.size)
+			got := generateRandomElements(tt.size)
 
-			// Проверяем длину слайса
-			if len(result) != tt.exp {
-				t.Errorf("generateRandomElements(%d) returned slice with length %d, expected %d",
-					tt.size, len(result), tt.exp)
-			}
-
-			// Для положительных размеров проверяем, что элементы в допустимом диапазоне
-			if tt.size > 0 {
-				for i, val := range result {
-					if val < 0 || val >= tt.size {
-						t.Errorf("Element at index %d is %d, expected in range [0, 999]", i, val)
-					}
-				}
-
-				// Проверяем, что все элементы разные (с большой вероятностью)
-				if hasDuplicates(result) && tt.size > 1 {
-					t.Logf("Warning: slice may have duplicates, but this can happen randomly")
-				}
-			}
+			// Проверяем длину возвращаемого слайса
+			require.Len(t, got, tt.exp, "invalid lenght slice")
 		})
 	}
-}
-
-func hasDuplicates(slice []int) bool {
-	seen := make(map[int]bool)
-	for _, val := range slice {
-		if seen[val] {
-			return true
-		}
-		seen[val] = true
-	}
-	return false
 }
 
 func TestMaximum(t *testing.T) {
@@ -79,8 +54,8 @@ func TestMaximum(t *testing.T) {
 		exp:   0,
 	}, {
 		name:  "Single element",
-		input: []int{42},
-		exp:   42,
+		input: []int{55},
+		exp:   55,
 	}, {
 		name:  "Single zero",
 		input: []int{0},
@@ -93,14 +68,18 @@ func TestMaximum(t *testing.T) {
 		name:  "All duslicates",
 		input: []int{8, 8, 8, 8, 8},
 		exp:   8,
+	}, {
+		name:  "Positive numbers",
+		input: []int{3, 55, 76, 235, 99},
+		exp:   235,
 	},
 	}
+
 	for _, tt := range test {
 		t.Run(tt.name, func(t *testing.T) {
-			result := maximum(tt.input)
-			if result != tt.exp {
-				t.Errorf("Actual maximum: %d\nNeed maximum: %d\n", result, tt.exp)
-			}
+			res := maximum(tt.input)
+			assert.Equal(t, tt.exp, res, "invalid result")
 		})
 	}
+
 }

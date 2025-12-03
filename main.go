@@ -20,7 +20,7 @@ func generateRandomElements(size int) []int {
 
 	elements := make([]int, size)
 	for i := range elements {
-		elements[i] = rand.Intn(size)
+		elements[i] = rand.Int()
 	}
 	return elements
 }
@@ -61,33 +61,16 @@ func maxChunks(data []int) int {
 		}
 
 		wg.Add(1)
-		go func(chunkIndex, startIndex, endIndex int) {
+		go func(chunkIndex int, chunk []int) {
 			defer wg.Done()
-
-			if startIndex >= endIndex {
-				maxValue[chunkIndex] = 0
-				return
-			}
-			maxVal := data[startIndex]
-			for j := startIndex + 1; j < endIndex; j++ {
-				if data[j] > maxVal {
-					maxVal = data[j]
-				}
-			}
-			maxValue[chunkIndex] = maxVal
-		}(i, start, end)
+			maxValue[chunkIndex] = maximum(chunk)
+		}(i, data[start:end])
 	}
 	wg.Wait()
 
-	result := maxValue[0]
-	for i := 1; i < len(maxValue); i++ {
-		if maxValue[i] > result {
-			result = maxValue[i]
-		}
-	}
-	return result
-}
+	return maximum(maxValue)
 
+}
 func main() {
 	fmt.Printf("Генерируем %d целых чисел\n", SIZE)
 
